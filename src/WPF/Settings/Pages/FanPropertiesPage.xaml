@@ -1,0 +1,194 @@
+<UserControl
+    x:Class="FanControlTrayAppWPF.WPF.Settings.Pages.FanPropertiesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:FanControlTrayAppWPF.WPF"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:pages="clr-namespace:FanControlTrayAppWPF.WPF.Settings.Pages"
+    xmlns:utils="clr-namespace:FanControlTrayAppWPF.WPF.Settings.Utils"
+    xmlns:utils1="clr-namespace:FanControlTrayAppWPF.WPF.Utils"
+    xmlns:loc="clr-namespace:FanControlTrayAppWPF.Localization"
+    mc:Ignorable="d"
+    d:DesignWidth="660"
+    d:DesignHeight="594"
+    d:Background="#1F1F1F"
+    utils1:SettingsKeyboardNavigation.IsContentSection="True">
+    <StackPanel>
+        <TextBlock Style="{StaticResource SectionHeaderStyle}"
+                   Text="{loc:Loc Settings_FanProperties_SectionHeader}"/>
+
+        <!-- Default jumpstart duty cycle. Always in duty cycle %; see spec note that jumpstart
+             is unit-stable across the per-fan RPMMode flip. -->
+        <utils:SettingsCard Title="{loc:Loc Settings_FanProperties_DefaultJumpstartDutyCycle_Title}"
+                            Description="{loc:Loc Settings_FanProperties_DefaultJumpstartDutyCycle_Description}">
+            <utils:SettingsCard.Control>
+                <local:NumericSpinner x:Name="DefaultJumpstartDutyCycleBox"
+                                      Width="100" VerticalAlignment="Center"
+                                      Minimum="0" Maximum="100"
+                                      Suffix="%"
+                                      WheelStep="5"/>
+            </utils:SettingsCard.Control>
+        </utils:SettingsCard>
+
+        <utils:SettingsCard Title="{loc:Loc Settings_FanProperties_DefaultDeltaMaxDutyCycle_Title}"
+                            Description="{loc:Loc Settings_FanProperties_DefaultDeltaMaxDutyCycle_Description}">
+            <utils:SettingsCard.Control>
+                <local:NumericSpinner x:Name="DefaultDeltaMaxDutyCycleBox"
+                                      Width="100" VerticalAlignment="Center"
+                                      Minimum="0" Maximum="100"
+                                      Suffix="%"
+                                      WheelStep="5"/>
+            </utils:SettingsCard.Control>
+        </utils:SettingsCard>
+
+        <!-- Curve dropdown. ItemsSource is populated in code-behind from Curve.Curves so renames
+             propagate. "None" sentinel is always present at the top of the list. -->
+        <utils:SettingsCard Title="{loc:Loc Settings_FanProperties_DefaultAssignedCurve_Title}"
+                            Description="{loc:Loc Settings_FanProperties_DefaultAssignedCurve_Description}">
+            <utils:SettingsCard.Control>
+                <ComboBox x:Name="DefaultAssignedCurveCombo"
+                          Style="{StaticResource SettingsComboBoxStyle}"
+                          VerticalAlignment="Center"
+                          SelectionChanged="DefaultAssignedCurve_Changed"/>
+            </utils:SettingsCard.Control>
+        </utils:SettingsCard>
+
+        <TextBlock Text="{loc:Loc Settings_FanProperties_Reassign_Header}"
+                   Style="{StaticResource SubsectionHeaderStyle}"/>
+
+        <Border Style="{StaticResource SettingsCardStyle}">
+            <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_FanProperties_Reassign_Title}"
+                           Style="{StaticResource SettingTitleStyle}"
+                           FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource SettingDescriptionStyle}"
+                           Text="{loc:Loc Settings_FanProperties_Reassign_Description}"
+                           Margin="0,4,0,12"/>
+
+                <TextBlock x:Name="FanReassignEmptyText"
+                           Style="{StaticResource SettingDescriptionStyle}"
+                           Text="{loc:Loc Settings_FanProperties_NoFans}"
+                           Margin="0,0,0,8"
+                           Visibility="Collapsed"/>
+
+                <Grid x:Name="FanReassignGrid">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <ItemsControl Grid.Column="0" x:Name="FanTargetLabels">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border MinWidth="92"
+                                        Height="{StaticResource DwellBoxHeight}"
+                                        Margin="0,0,12,8"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding}"
+                                               Foreground="{DynamicResource ThemeForeground}"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl Grid.Column="1" x:Name="FanSettingsSwapListPanel">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type pages:FanSettingsSlotEntry}">
+                                <Grid Margin="0,0,0,8"
+                                      d:DataContext="{d:DesignInstance Type=pages:FanSettingsSlotEntry}">
+                                    <Border x:Name="DragCardContent"
+                                            Background="{DynamicResource ThemeControlBackground}"
+                                            CornerRadius="{DynamicResource CornerRadiusMedium}"
+                                            Height="{StaticResource DwellBoxHeight}"
+                                            Padding="10,0"
+                                            Cursor="Hand"
+                                            Tag="{Binding Key}"
+                                            ToolTip="{loc:Loc Settings_FanProperties_FanSettingsCard_Tooltip}"
+                                            Focusable="True"
+                                            utils1:KeyboardFocusBehavior.ShowKeyboardFocus="True"
+                                            PreviewMouseLeftButtonDown="FanSettingsCard_PreviewMouseLeftButtonDown"
+                                            PreviewMouseMove="FanSettingsCard_PreviewMouseMove"
+                                            PreviewKeyDown="FanSettingsCard_PreviewKeyDown">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0"
+                                                        Orientation="Vertical"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           Foreground="{DynamicResource ThemeForeground}"
+                                                           FontSize="14"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           IsHitTestVisible="False"/>
+                                                <TextBlock Text="{Binding Detail}"
+                                                           Foreground="{DynamicResource ThemeDisabledForeground}"
+                                                           FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           IsHitTestVisible="False"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="&#xE784;"
+                                                       FontFamily="Segoe Fluent Icons"
+                                                       FontSize="16"
+                                                       Foreground="{DynamicResource ThemeForeground}"
+                                                       Opacity="0.7"
+                                                       Margin="8,0,0,0"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       IsHitTestVisible="False"/>
+                                        </Grid>
+                                    </Border>
+                                    <Rectangle x:Name="DragSlotCover"
+                                               Fill="{DynamicResource ThemeCardBackground}"
+                                               Visibility="Collapsed"
+                                               IsHitTestVisible="False"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+
+                <Button x:Name="ApplyFanSettingSwapsButton"
+                        Style="{StaticResource SettingsButtonStyle}"
+                        Content="{loc:Loc Settings_FanProperties_Apply_Button}"
+                        HorizontalAlignment="Right"
+                        MinWidth="120"
+                        Margin="0,4,0,0"
+                        Click="ApplyFanSettingSwaps_Click"/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="{loc:Loc Settings_FanProperties_NonFunctioning_Header}"
+                   Style="{StaticResource SubsectionHeaderStyle}"/>
+
+        <ItemsControl x:Name="ForcedNonFunctioningFanList">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type pages:FanForceEntry}">
+                    <utils:SettingsCard Title="{Binding DisplayName}"
+                                        Description="{Binding Description}">
+                        <utils:SettingsCard.Control>
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}"
+                                      IsChecked="{Binding IsForcedNonFunctioning, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      Checked="ForcedNonFunctioning_Changed"
+                                      Unchecked="ForcedNonFunctioning_Changed"/>
+                        </utils:SettingsCard.Control>
+                    </utils:SettingsCard>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock x:Name="ForcedNonFunctioningEmptyText"
+                   Style="{StaticResource SettingDescriptionStyle}"
+                   Text="{loc:Loc Settings_FanProperties_NoFans}"
+                   Margin="16,2,16,0"
+                   Visibility="Collapsed"/>
+    </StackPanel>
+</UserControl>
